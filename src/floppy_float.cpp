@@ -1811,7 +1811,7 @@ u64 FloppyFloat::F64ToU64(f64 a) {
   if (IsNan(a)) [[unlikely]] {
     SetInvalid();
     return nan_limit_u64_;
-  } else if (a > 18446744073709551616.f64) [[unlikely]] {
+  } else if (a >= 18446744073709551616.f64) [[unlikely]] {
     SetInvalid();
     return max_limit_u64_;
   } else if (a < 0.f64) [[unlikely]] {
