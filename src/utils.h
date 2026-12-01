@@ -376,7 +376,7 @@ constexpr auto GetPayload(FT a) {
   } else if constexpr (std::is_same_v<FT, f32>) {
     u = std::bit_cast<UT>(a) & 0x3fffffu;
   } else if constexpr (std::is_same_v<FT, f64>) {
-    u = std::bit_cast<UT>(a) & 0xfffffffffffffull;
+    u = std::bit_cast<UT>(a) & 0x7ffffffffffffull;
   } else {
     static_assert(false, "Type needs to be f16, f32, or f64");
   }
