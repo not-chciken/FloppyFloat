@@ -269,9 +269,7 @@ constexpr FT FloppyFloat::PropagateNan(FT a, FT b, FT c) {
   FT result;
   switch (nan_propagation_scheme) {
   case kNanPropX86sse:
-    result = ((IsInf(a) && IsZero(b)) || (IsZero(a) && IsInf(b))) ? GetQnan<FT>() : static_cast<FT>(0.);
-    result = (IsNan(a) || IsNan(b)) ? PropagateNan<FT>(a, b) : result;
-    result = PropagateNan<FT>(result, c);
+    result = (IsNan(a) || IsNan(b)) ? PropagateNan<FT>(a, b) : SetQuietBit(c);
     break;
   case kNanPropRiscv:
     result = GetQnan<FT>();

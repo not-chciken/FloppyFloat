@@ -214,6 +214,54 @@ TEST(GoldenTests, ClassRiscvf64) {
   ASSERT_EQ(fpu.underflow, false);
 }
 
+TEST(GoldenTests, FmaInfZeroNanx86f16) {
+  FloppyFloat fpu;
+  fpu.SetupToX86();
+  const f16 qnanff = CreateQnanWithPayload<f16>(0xff);
+  const f16 snanff = CreateSnanWithPayload<f16>(0xff);
+  const f16 qnan01 = CreateQnanWithPayload<f16>(0x01);
+  const f16 infinity = std::numeric_limits<f16>::infinity();
+  ASSERT_EQ(std::bit_cast<u16>(fpu.Fma<f16>((f16)0.0, infinity, qnanff)), std::bit_cast<u16>(qnanff));
+  ASSERT_EQ(std::bit_cast<u16>(fpu.Fma<f16>(-infinity, (f16)-0.0, qnanff)), std::bit_cast<u16>(qnanff));
+  ASSERT_EQ(std::bit_cast<u16>(fpu.Fma<f16>(qnan01, infinity, qnanff)), std::bit_cast<u16>(qnan01));
+  ASSERT_EQ(std::bit_cast<u16>(fpu.Fma<f16>((f16)0.0, qnan01, qnanff)), std::bit_cast<u16>(qnan01));
+  ASSERT_EQ(fpu.invalid, false);
+  ASSERT_EQ(std::bit_cast<u16>(fpu.Fma<f16>((f16)0.0, infinity, snanff)), std::bit_cast<u16>(qnanff));
+  ASSERT_EQ(fpu.invalid, true);
+}
+
+TEST(GoldenTests, FmaInfZeroNanx86f32) {
+  FloppyFloat fpu;
+  fpu.SetupToX86();
+  const f32 qnanff = CreateQnanWithPayload<f32>(0xff);
+  const f32 snanff = CreateSnanWithPayload<f32>(0xff);
+  const f32 qnan01 = CreateQnanWithPayload<f32>(0x01);
+  const f32 infinity = std::numeric_limits<f32>::infinity();
+  ASSERT_EQ(std::bit_cast<u32>(fpu.Fma<f32>((f32)0.0, infinity, qnanff)), std::bit_cast<u32>(qnanff));
+  ASSERT_EQ(std::bit_cast<u32>(fpu.Fma<f32>(-infinity, (f32)-0.0, qnanff)), std::bit_cast<u32>(qnanff));
+  ASSERT_EQ(std::bit_cast<u32>(fpu.Fma<f32>(qnan01, infinity, qnanff)), std::bit_cast<u32>(qnan01));
+  ASSERT_EQ(std::bit_cast<u32>(fpu.Fma<f32>((f32)0.0, qnan01, qnanff)), std::bit_cast<u32>(qnan01));
+  ASSERT_EQ(fpu.invalid, false);
+  ASSERT_EQ(std::bit_cast<u32>(fpu.Fma<f32>((f32)0.0, infinity, snanff)), std::bit_cast<u32>(qnanff));
+  ASSERT_EQ(fpu.invalid, true);
+}
+
+TEST(GoldenTests, FmaInfZeroNanx86f64) {
+  FloppyFloat fpu;
+  fpu.SetupToX86();
+  const f64 qnanff = CreateQnanWithPayload<f64>(0xff);
+  const f64 snanff = CreateSnanWithPayload<f64>(0xff);
+  const f64 qnan01 = CreateQnanWithPayload<f64>(0x01);
+  const f64 infinity = std::numeric_limits<f64>::infinity();
+  ASSERT_EQ(std::bit_cast<u64>(fpu.Fma<f64>((f64)0.0, infinity, qnanff)), std::bit_cast<u64>(qnanff));
+  ASSERT_EQ(std::bit_cast<u64>(fpu.Fma<f64>(-infinity, (f64)-0.0, qnanff)), std::bit_cast<u64>(qnanff));
+  ASSERT_EQ(std::bit_cast<u64>(fpu.Fma<f64>(qnan01, infinity, qnanff)), std::bit_cast<u64>(qnan01));
+  ASSERT_EQ(std::bit_cast<u64>(fpu.Fma<f64>((f64)0.0, qnan01, qnanff)), std::bit_cast<u64>(qnan01));
+  ASSERT_EQ(fpu.invalid, false);
+  ASSERT_EQ(std::bit_cast<u64>(fpu.Fma<f64>((f64)0.0, infinity, snanff)), std::bit_cast<u64>(qnanff));
+  ASSERT_EQ(fpu.invalid, true);
+}
+
 int main(int argc, char* argv[]) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();
