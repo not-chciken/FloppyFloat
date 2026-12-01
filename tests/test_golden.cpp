@@ -262,6 +262,28 @@ TEST(GoldenTests, FmaInfZeroNanx86f64) {
   ASSERT_EQ(fpu.invalid, true);
 }
 
+TEST(GoldenTests, GetFlagsx86) {
+  FloppyFloat fpu;
+  fpu.SetupToX86();
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x00);
+  fpu.invalid = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x01);
+  fpu.ClearFlags();
+  fpu.division_by_zero = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x04);
+  fpu.ClearFlags();
+  fpu.overflow = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x08);
+  fpu.ClearFlags();
+  fpu.underflow = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x10);
+  fpu.ClearFlags();
+  fpu.inexact = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x20);
+  fpu.invalid = fpu.division_by_zero = fpu.overflow = fpu.underflow = true;
+  ASSERT_EQ(fpu.GetFlagsX86(), 0x3d);
+}
+
 int main(int argc, char* argv[]) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

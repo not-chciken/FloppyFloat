@@ -115,7 +115,7 @@ u8 Vfpu::GetFlagsRiscv() {
 }
 
 u8 Vfpu::GetFlagsX86() {
-  return (inexact << 4) | (underflow << 4) | (overflow << 3) | (division_by_zero << 2) | (0 << 1) | invalid;
+  return (inexact << 5) | (underflow << 4) | (overflow << 3) | (division_by_zero << 2) | (0 << 1) | invalid;
 }
 
 void Vfpu::ClearFlags() {
