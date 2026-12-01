@@ -78,6 +78,8 @@ void CheckResult(T1 ff_result_u, T2 sf_result_u, size_t i) {
     << "Iteration: " << i << ", FF result:" << ff_result_u << ", SF result:" << sf_result_u;
   ASSERT_EQ(ff.inexact, static_cast<bool>(::softfloat_exceptionFlags & ::softfloat_flag_inexact))
     << "Iteration: " << i << ", FF result:" << ff_result_u << ", SF result:" << sf_result_u;
+  ::softfloat_exceptionFlags = 0;
+  ff.ClearFlags();
 }
 
 template <typename FT, typename FFFUNC, typename SFFUNC, int num_args>
@@ -218,6 +220,15 @@ void DoTest(FFFUNC ff_func, SFFUNC sf_func) {
     CheckResult(ToComparableType(ff.ff_op((type)-2051)), ToComparableType(::sf_op((type)-2051)), 30);                 \
     CheckResult(ToComparableType(ff.ff_op((type)-16777217)), ToComparableType(::sf_op((type)-16777217)), 31);         \
     CheckResult(ToComparableType(ff.ff_op((type)-16777219)), ToComparableType(::sf_op((type)-16777219)), 32);         \
+    CheckResult(ToComparableType(ff.ff_op((type)65505)), ToComparableType(::sf_op((type)65505)), 33);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-65505)), ToComparableType(::sf_op((type)-65505)), 34);               \
+    CheckResult(ToComparableType(ff.ff_op((type)65520)), ToComparableType(::sf_op((type)65520)), 35);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-65520)), ToComparableType(::sf_op((type)-65520)), 36);               \
+    CheckResult(ToComparableType(ff.ff_op((type)65535)), ToComparableType(::sf_op((type)65535)), 37);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-65535)), ToComparableType(::sf_op((type)-65535)), 38);               \
+    CheckResult(ToComparableType(ff.ff_op((type)65536)), ToComparableType(::sf_op((type)65536)), 39);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-65536)), ToComparableType(::sf_op((type)-65536)), 40);               \
+    CheckResult(ToComparableType(ff.ff_op((type)0x80000000u)), ToComparableType(::sf_op((type)0x80000000u)), 41);     \
   }
 
 TEST_MACRO_2(Addf16, &FloppyFloat::Add<f16>, f16_add, f16, 0, RoundTiesToEven)

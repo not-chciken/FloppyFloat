@@ -260,6 +260,12 @@ class FloatRng {
     values_.push_back((FT)0x1p-149);
     values_.push_back((FT)0x1p-75);
     values_.push_back((FT)-0x1.8p-75);
+    values_.push_back((FT)65520.0);
+    values_.push_back((FT)-65520.0);
+    values_.push_back((FT)65535.0);
+    values_.push_back((FT)-65535.0);
+    values_.push_back((FT)65536.0);
+    values_.push_back((FT)-65536.0);
   }
 
   FT Gen() {

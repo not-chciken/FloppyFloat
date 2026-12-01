@@ -1447,9 +1447,10 @@ f16 FloppyFloat::F32ToF16(f32 a) {
 
   if (IsInfOrNan(result)) [[unlikely]] {  // Infinity case. NaN already handled before.
     if (!IsInf(a)) {
-      SetOverflow();
-      SetInexact();
       result = RoundInf<f16, rm>(result);
+      if (IsInf(result) || std::abs(a) >= 65536.f32)
+        SetOverflow();
+      SetInexact();
     }
     return result;
   }
@@ -1862,9 +1863,11 @@ f16 FloppyFloat::I32ToF16(i32 a) {
   u32 r = shifted_ua & 0x1fffffu;
 
   if (IsInf(af)) [[unlikely]] {
-    SetOverflow();
+    af = RoundInf<f16, rm>(af);
+    if (IsInf(af) || a >= 65536 || a <= -65536)
+      SetOverflow();
     SetInexact();
-    return RoundInf<f16, rm>(af);
+    return af;
   }
 
   if (r != 0) {
@@ -1874,8 +1877,11 @@ f16 FloppyFloat::I32ToF16(i32 a) {
       even = shifted_ua & (1u << (32 - NumSignificandBits<f16>() -1 ));
     if constexpr (rm == kRoundTowardPositive) {
       if (a > 0) {
-        if ((r < 1048576) || ((r == 1048576) && !even))
+        if ((r < 1048576) || ((r == 1048576) && !even)) {
           af = NextUpNoNegZero(af);
+          if (IsPosInf(af))
+            SetOverflow();
+        }
       } else {
         if ((r > 1048576) || ((r == 1048576) && even))
           af = NextUpNoNegZero(af);
@@ -1885,8 +1891,11 @@ f16 FloppyFloat::I32ToF16(i32 a) {
         if ((r > 1048576) || ((r == 1048576) && even))
           af = NextDownNoPosZero(af);
       } else {
-        if ((r < 1048576) || ((r == 1048576) && !even))
+        if ((r < 1048576) || ((r == 1048576) && !even)) {
           af = NextDownNoPosZero(af);
+          if (IsNegInf(af))
+            SetOverflow();
+        }
       }
     } else if constexpr (rm == kRoundTowardZero) {
       if ((r > 1048576) || ((r == 1048576) && even)) {
