@@ -895,13 +895,6 @@ FT FloppyFloat::Fma(FT a, FT b, FT c) {
     return GetQnan<FT>();
   }
 
-  if constexpr (rm == kRoundTowardNegative) {
-    if (IsZero(d) && !std::signbit(d)) [[unlikely]] {
-      if ((std::signbit(a) != std::signbit(b)) || std::signbit(c))
-        d = -d;
-    }
-  }
-
   if constexpr (rm == kRoundTiesToEven) {
     if (!inexact) [[unlikely]] {
       auto r = UpFma<FT, rm>(a, b, c, d);
@@ -927,6 +920,11 @@ FT FloppyFloat::Fma(FT a, FT b, FT c) {
           RmGuard rg(this, rm);
           d = SoftFloat::Fma<FT>(a, b, c);
         }
+      }
+    } else if constexpr ((rm == kRoundTowardNegative) && !std::is_same_v<FT, f64>) {
+      if (IsPosZero(d)) [[unlikely]] {
+        if ((std::signbit(a) != std::signbit(b)) || std::signbit(c))
+          d = -d;
       }
     }
   }
