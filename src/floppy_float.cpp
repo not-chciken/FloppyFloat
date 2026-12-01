@@ -1435,6 +1435,7 @@ f16 FloppyFloat::F32ToF16(f32 a) {
 template <FloppyFloat::RoundingMode rm>
 f16 FloppyFloat::F32ToF16(f32 a) {
   if constexpr (rm == kRoundTiesToAway) {
+    RmGuard rg(this, rm);
     return SoftFloat::F32ToF16(a);
   }
 
@@ -1464,6 +1465,7 @@ f16 FloppyFloat::F32ToF16(f32 a) {
   if (!underflow) {
     if (std::abs(result) <= nl<f16>::min()) [[unlikely]] {
       if (std::abs(result) == nl<f16>::min()) {
+        RmGuard rg(this, rm);
         result = SoftFloat::F32ToF16(a);
       } else {
         if (residual != 0.f32)
@@ -1547,7 +1549,7 @@ f16 FloppyFloat::F64ToF16(f64 a) {
 
 template <FloppyFloat::RoundingMode rm>
 f16 FloppyFloat::F64ToF16(f64 a) {
-  RmGuard(this, rm);
+  RmGuard rg(this, rm);
   return SoftFloat::F64ToF16(a);
 }
 
@@ -1576,7 +1578,7 @@ f32 FloppyFloat::F64ToF32(f64 a) {
 
 template <FloppyFloat::RoundingMode rm>
 f32 FloppyFloat::F64ToF32(f64 a) {
-  RmGuard(this, rm);
+  RmGuard rg(this, rm);
   return SoftFloat::F64ToF32(a);
 }
 

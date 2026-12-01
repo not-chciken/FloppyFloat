@@ -156,6 +156,15 @@ void DoTest(FFFUNC ff_func, SFFUNC sf_func) {
     DoTest<type, decltype(ff_func), decltype(sf_func), nargs>(ff_func, sf_func); \
   }
 
+#define TEST_MACRO_1_EXPLICIT_RM(name, sf_op, type, rm, rm_name)                          \
+  TEST(TEST_SUITE_NAME, name##Explicit##rm_name) {                                        \
+    ::softfloat_roundingMode = rounding_modes[rm].first;                                  \
+    ff.rounding_mode = rounding_modes[(rm + 2) % rounding_modes.size()].second;           \
+    auto ff_func = std::bind(&FloppyFloat::name<FloppyFloat::k##rm_name>, &ff, _1);       \
+    auto sf_func = std::bind(&::sf_op, _1);                                               \
+    DoTest<type, decltype(ff_func), decltype(sf_func), 1>(ff_func, sf_func);              \
+  }
+
 #define TEST_MACRO_BASE_FTOI(name, ff_op, sf_op, type, rm, rm_name, nargs, ...)      \
   TEST(TEST_SUITE_NAME, name##rm_name) {                                             \
     ::softfloat_roundingMode = rounding_modes[rm].first;                             \
@@ -330,6 +339,22 @@ TEST_MACRO_1(F64ToF32, static_cast<f32 (FloppyFloat::*)(f64)>(&SoftFloat::F64ToF
 TEST_MACRO_1(F64ToF32, static_cast<f32 (FloppyFloat::*)(f64)>(&SoftFloat::F64ToF32), f64_to_f32, f64, 2, RoundTowardPositive)
 TEST_MACRO_1(F64ToF32, static_cast<f32 (FloppyFloat::*)(f64)>(&SoftFloat::F64ToF32), f64_to_f32, f64, 3, RoundTowardNegative)
 TEST_MACRO_1(F64ToF32, static_cast<f32 (FloppyFloat::*)(f64)>(&SoftFloat::F64ToF32), f64_to_f32, f64, 4, RoundTowardZero)
+
+TEST_MACRO_1_EXPLICIT_RM(F32ToF16, f32_to_f16, f32, 0, RoundTiesToEven)
+TEST_MACRO_1_EXPLICIT_RM(F32ToF16, f32_to_f16, f32, 1, RoundTiesToAway)
+TEST_MACRO_1_EXPLICIT_RM(F32ToF16, f32_to_f16, f32, 2, RoundTowardPositive)
+TEST_MACRO_1_EXPLICIT_RM(F32ToF16, f32_to_f16, f32, 3, RoundTowardNegative)
+TEST_MACRO_1_EXPLICIT_RM(F32ToF16, f32_to_f16, f32, 4, RoundTowardZero)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF16, f64_to_f16, f64, 0, RoundTiesToEven)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF16, f64_to_f16, f64, 1, RoundTiesToAway)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF16, f64_to_f16, f64, 2, RoundTowardPositive)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF16, f64_to_f16, f64, 3, RoundTowardNegative)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF16, f64_to_f16, f64, 4, RoundTowardZero)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF32, f64_to_f32, f64, 0, RoundTiesToEven)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF32, f64_to_f32, f64, 1, RoundTiesToAway)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF32, f64_to_f32, f64, 2, RoundTowardPositive)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF32, f64_to_f32, f64, 3, RoundTowardNegative)
+TEST_MACRO_1_EXPLICIT_RM(F64ToF32, f64_to_f32, f64, 4, RoundTowardZero)
 
 TEST_MACRO_FTOI(F16ToI32, static_cast<i32 (FloppyFloat::*)(f16)>(&FloppyFloat::F16ToI32), f16_to_i32, f16, 0, RoundTiesToEven)
 TEST_MACRO_FTOI(F16ToI32, static_cast<i32 (FloppyFloat::*)(f16)>(&FloppyFloat::F16ToI32), f16_to_i32, f16, 1, RoundTiesToAway)
