@@ -1901,7 +1901,7 @@ f16 FloppyFloat::I32ToF16(i32 a) {
     } else if constexpr (rm == kRoundTiesToAway) {
       if ((a > 0) && (r == 1048576) && !even)
         af = NextUpNoNegZero(af);
-      if ((a < 0) && (r == 1048576) && even)
+      if ((a < 0) && (r == 1048576) && !even)
         af = NextDownNoPosZero(af);
     } else {
       static_assert("Using unsupported rounding mode!");
@@ -1974,7 +1974,7 @@ f32 FloppyFloat::I32ToF32(i32 a) {
     } else if constexpr (rm == kRoundTiesToAway) {
       if ((a > 0) && (r == 128) && !even)
         af = NextUpNoNegZero(af);
-      if ((a < 0) && (r == 128) && even)
+      if ((a < 0) && (r == 128) && !even)
         af = NextDownNoPosZero(af);
     }
   }

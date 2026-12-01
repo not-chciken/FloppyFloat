@@ -205,6 +205,10 @@ void DoTest(FFFUNC ff_func, SFFUNC sf_func) {
     CheckResult(ToComparableType(ff.ff_op((type)0x80100000u)), ToComparableType(::sf_op((type)0x80100000u)), 26);     \
     CheckResult(ToComparableType(ff.ff_op((type)0x80180000u)), ToComparableType(::sf_op((type)0x80180000u)), 27);     \
     CheckResult(ToComparableType(ff.ff_op((type)0x80180001u)), ToComparableType(::sf_op((type)0x80180001u)), 28);     \
+    CheckResult(ToComparableType(ff.ff_op((type)-2049)), ToComparableType(::sf_op((type)-2049)), 29);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-2051)), ToComparableType(::sf_op((type)-2051)), 30);                 \
+    CheckResult(ToComparableType(ff.ff_op((type)-16777217)), ToComparableType(::sf_op((type)-16777217)), 31);         \
+    CheckResult(ToComparableType(ff.ff_op((type)-16777219)), ToComparableType(::sf_op((type)-16777219)), 32);         \
   }
 
 TEST_MACRO_2(Addf16, &FloppyFloat::Add<f16>, f16_add, f16, 0, RoundTiesToEven)
