@@ -536,7 +536,7 @@ constexpr auto ExponentMask() {
   } else if constexpr (std::is_same_v<FT, f64>) {
     u = 0x7ff0000000000000ull;
   } else {
-    static_assert("Type needs to be f16, f32, or f64");
+    static_assert(false, "Type needs to be f16, f32, or f64");
   }
   return u;
 };
@@ -553,7 +553,7 @@ constexpr auto SignMask() {
   } else if constexpr (std::is_same_v<FT, f64>) {
     u = 1ull << 63;
   } else {
-    static_assert("Type needs to be f16, f32, or f64");
+    static_assert(false, "Type needs to be f16, f32, or f64");
   }
   return u;
 }
