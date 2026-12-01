@@ -67,14 +67,15 @@ TEST(InvalidTests, NanPropagation) {
   FloppyFloat fpu;
   fpu.SetupToRiscv();
   fpu.nan_propagation_scheme = (Vfpu::NanPropagationSchemes)-1;
-  const f32 qnanff = CreateQnanWithPayload<f32>(0xff);
+  const f16 qnan16 = CreateQnanWithPayload<f16>(0xff);
+  const f32 qnan32 = CreateQnanWithPayload<f32>(0xff);
 
-  ASSERT_THROW(fpu.Sqrt<f32>(qnanff), std::runtime_error);
-  ASSERT_THROW(fpu.Add<f32>(qnanff, qnanff), std::runtime_error);
-  ASSERT_THROW(fpu.Fma<f32>(qnanff, qnanff, qnanff), std::runtime_error);
-  ASSERT_THROW(fpu.F16ToF32(qnanff), std::runtime_error);
-  ASSERT_THROW(fpu.F16ToF64(qnanff), std::runtime_error);
-  ASSERT_THROW(fpu.F32ToF64(qnanff), std::runtime_error);
+  ASSERT_THROW(fpu.Sqrt<f32>(qnan32), std::runtime_error);
+  ASSERT_THROW(fpu.Add<f32>(qnan32, qnan32), std::runtime_error);
+  ASSERT_THROW(fpu.Fma<f32>(qnan32, qnan32, qnan32), std::runtime_error);
+  ASSERT_THROW(fpu.F16ToF32(qnan16), std::runtime_error);
+  ASSERT_THROW(fpu.F16ToF64(qnan16), std::runtime_error);
+  ASSERT_THROW(fpu.F32ToF64(qnan32), std::runtime_error);
 }
 
 int main(int argc, char* argv[]) {
