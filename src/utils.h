@@ -154,7 +154,7 @@ struct UintToFloat<u32> {
   using type = f32;
 };
 template <>
-struct UintToFloat<f64> {
+struct UintToFloat<u64> {
   using type = f64;
 };
 
