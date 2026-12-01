@@ -107,6 +107,7 @@ Vfpu::Vfpu() {
   ClearFlags();
   tininess_before_rounding = false;
   rounding_mode = kRoundTiesToEven;
+  flags_dirty = false;
 }
 
 u8 Vfpu::GetFlagsRiscv() {
@@ -123,6 +124,7 @@ void Vfpu::ClearFlags() {
   overflow = false;
   underflow = false;
   inexact = false;
+  flags_dirty = false;
 }
 
 void Vfpu::SetupToArm() {
