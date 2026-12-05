@@ -355,6 +355,8 @@ void SimdFloat::VDiv(FT* pa, FT* pb, FT* dest, size_t len) {
       }
       if (stdx::any_of(VIsSnan(a) || VIsSnan(b)))
         SetInvalid();
+      if (stdx::any_of(VIsNan(c) && !VIsNan(a) && !VIsNan(b)))
+        SetInvalid();
       stdx::where(c != c, c) = VGetQnan<FT>();
     }
 

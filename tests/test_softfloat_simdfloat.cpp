@@ -88,9 +88,6 @@ void DoTest(FFFUNC ff_func, SFFUNC sf_func) {
   ff.SetupToArm();
 #endif
 
-  ::softfloat_exceptionFlags = 0;
-  ff.ClearFlags();
-
   FloatRng<FT> float_rng(kRngSeed);
   FT av[kSimdLength] = {};
   std::fill_n(av, kSimdLength, 1.f);
@@ -107,32 +104,33 @@ void DoTest(FFFUNC ff_func, SFFUNC sf_func) {
 
 
   for (i32 i = 0; i < kNumIterations; ++i) {
-    if constexpr (num_args == 1) {
-      auto ff_result = ff_func(av, bv, kSimdLength);
-      auto sf_result = sf_func(valuesfa);
-      auto ff_result_u = ToComparableType(ff_result);
-      auto sf_result_u = ToComparableType(sf_result);
-      CheckResult(ff_result_u, sf_result_u, i);
-    }
-    if constexpr (num_args == 2) {
-      //ff_func(av, bv, cv, kSimdLength);
-      //ff_func((f32*)&av[0], (f32*)&bv[0], (f32*)&cv[0], kSimdLength);
-      ff_func(&av[0], &bv[0], &cv[0], kSimdLength);
-      auto sf_result = sf_func(valuesfa, valuesfb);
-      auto ff_result_u = ToComparableType(cv[0]);
-      auto sf_result_u = ToComparableType(sf_result);
-      CheckResult(ff_result_u, sf_result_u, i);
-    }
-    if constexpr (num_args == 3) {
-      auto ff_result = ff_func(av, bv, cv, dv, kSimdLength);
-      auto sf_result = sf_func(valuesfa, valuesfb, valuesfc);
-      auto ff_result_u = ToComparableType(ff_result);
-      auto sf_result_u = ToComparableType(sf_result);
-      CheckResult(ff_result_u, sf_result_u, i);
-    }
+    for (bool inexact : {false, true}) {
+      ::softfloat_exceptionFlags = inexact ? ::softfloat_flag_inexact : 0;
+      ff.ClearFlags();
+      ff.inexact = inexact;
 
-    ::softfloat_exceptionFlags = 0;
-    ff.ClearFlags();
+      if constexpr (num_args == 1) {
+        auto ff_result = ff_func(av, bv, kSimdLength);
+        auto sf_result = sf_func(valuesfa);
+        auto ff_result_u = ToComparableType(ff_result);
+        auto sf_result_u = ToComparableType(sf_result);
+        CheckResult(ff_result_u, sf_result_u, i);
+      }
+      if constexpr (num_args == 2) {
+        ff_func(&av[0], &bv[0], &cv[0], kSimdLength);
+        auto sf_result = sf_func(valuesfa, valuesfb);
+        auto ff_result_u = ToComparableType(cv[0]);
+        auto sf_result_u = ToComparableType(sf_result);
+        CheckResult(ff_result_u, sf_result_u, i);
+      }
+      if constexpr (num_args == 3) {
+        auto ff_result = ff_func(av, bv, cv, dv, kSimdLength);
+        auto sf_result = sf_func(valuesfa, valuesfb, valuesfc);
+        auto ff_result_u = ToComparableType(ff_result);
+        auto sf_result_u = ToComparableType(sf_result);
+        CheckResult(ff_result_u, sf_result_u, i);
+      }
+    }
 
     valuesfc = valuesfb;
     cv[0] = bv[0];
