@@ -29,6 +29,7 @@ jobs:
             ./test_softfloat_floppyfloat_arm_default_nan
             ./test_softfloat_floppyfloat_riscv
             ./test_softfloat_floppyfloat_x86
+            ./test_softfloat_simdfloat_riscv
             ./test_softfloat_softfloat_arm_default_nan
             ./test_softfloat_softfloat_riscv
             ./test_softfloat_softfloat_x86
