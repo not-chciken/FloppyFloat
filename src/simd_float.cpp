@@ -192,7 +192,7 @@ void SimdFloat::VAdd(FT* pa, FT* pb, FT* dest, size_t len) {
   }
 
   size_t ind = 0;
-  while ((ind + stdx::native_simd<f32>::size()) <= len) {
+  while ((ind + stdx::native_simd<FT>::size()) <= len) {
     fvec<FT> a, b, c;
     a.copy_from(&pa[ind], stdx::element_aligned);
     b.copy_from(&pb[ind], stdx::element_aligned);
